@@ -1,0 +1,598 @@
+Here's the complete updated code with delete buttons on all tables:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crime Record Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050810;--panel:#090d1a;--border:#1a2540;--accent:#00aaff;--accent2:#ff4444;--accent3:#00ffaa;--text:#c8d8f0;--muted:#4a6080;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,170,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+#screen-landing{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;position:relative;}
+.landing-badge{width:80px;height:80px;background:var(--accent);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:32px;color:#000;font-weight:800;margin:0 auto 24px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,170,255,0.4);}50%{box-shadow:0 0 0 16px rgba(0,170,255,0);}}
+.landing-tag{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);margin-bottom:16px;text-transform:uppercase;}
+.landing-title{font-family:'Rajdhani',sans-serif;font-size:clamp(36px,6vw,72px);font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#fff;text-shadow:0 0 40px rgba(0,170,255,0.4);line-height:1.1;margin-bottom:8px;}
+.landing-title span{color:var(--accent);}
+.landing-sub{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:3px;margin-bottom:48px;}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:900px;margin:0 auto 48px;text-align:left;}
+.about-card{background:var(--panel);border:1px solid var(--border);padding:24px;position:relative;overflow:hidden;}
+.about-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.about-card-icon{font-size:28px;margin-bottom:12px;}
+.about-card-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.about-card-text{font-size:13px;color:var(--muted);line-height:1.6;}
+.features-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:700px;margin:0 auto 48px;text-align:left;}
+.feature-item{display:flex;align-items:center;gap:10px;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text);background:rgba(0,170,255,0.04);border:1px solid var(--border);padding:10px 14px;}
+.feature-item::before{content:'▶';color:var(--accent);font-size:10px;}
+.stats-row{display:flex;gap:32px;justify-content:center;margin-bottom:48px;}
+.landing-stat{text-align:center;}
+.landing-stat-num{font-family:'Share Tech Mono',monospace;font-size:32px;color:var(--accent);display:block;}
+.landing-stat-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.divider{width:1px;background:var(--border);}
+.btn-login{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:4px;text-transform:uppercase;padding:16px 48px;cursor:pointer;border:none;background:var(--accent);color:#000;transition:all .2s;margin-bottom:12px;}
+.btn-login:hover{background:#33bbff;box-shadow:0 0 30px rgba(0,170,255,0.5);transform:translateY(-2px);}
+.login-hint{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);}
+#screen-login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px;}
+.login-box{background:var(--panel);border:1px solid var(--border);padding:48px;width:100%;max-width:420px;position:relative;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.login-box::after{content:'';position:absolute;bottom:0;right:0;width:24px;height:24px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent);}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-title{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#fff;margin-bottom:4px;}
+.login-title span{color:var(--accent);}
+.login-sub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.form-group input{width:100%;background:rgba(0,170,255,0.04);border:1px solid var(--border);color:var(--text);padding:12px 14px;font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:all .2s;}
+.form-group input:focus{border-color:var(--accent);background:rgba(0,170,255,0.08);}
+.btn-submit{width:100%;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase;padding:14px;cursor:pointer;border:none;background:var(--accent);color:#000;transition:all .2s;margin-top:8px;}
+.btn-submit:hover{background:#33bbff;box-shadow:0 0 20px rgba(0,170,255,0.4);}
+.login-error{color:var(--accent2);font-family:'Share Tech Mono',monospace;font-size:12px;text-align:center;margin-top:12px;display:none;padding:10px;border:1px solid var(--accent2);background:rgba(255,68,68,0.05);}
+.back-btn{background:none;border:none;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;margin-top:16px;display:block;text-align:center;width:100%;letter-spacing:2px;}
+.back-btn:hover{color:var(--accent);}
+header{position:relative;z-index:10;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(0,170,255,0.06) 0%,transparent 100%);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-badge{width:34px;height:34px;background:var(--accent);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:14px;color:#000;font-weight:800;}
+.logo-text{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;letter-spacing:3px;color:#fff;text-transform:uppercase;}
+.logo-text span{color:var(--accent);}
+.header-right{display:flex;align-items:center;gap:20px;}
+.status{display:flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent3);}
+.status::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent3);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.logout-btn{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;cursor:pointer;background:transparent;color:var(--accent2);border:1px solid var(--accent2);transition:all .2s;}
+.logout-btn:hover{background:rgba(255,68,68,0.1);}
+nav{display:flex;gap:3px;}
+nav a{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-decoration:none;color:var(--muted);padding:6px 13px;border:1px solid transparent;text-transform:uppercase;transition:all .2s;cursor:pointer;}
+nav a:hover,nav a.active{color:var(--accent);border-color:var(--accent);background:rgba(0,170,255,0.07);}
+.hero{position:relative;z-index:5;padding:50px 40px 32px;text-align:center;}
+.hero-tag{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);margin-bottom:12px;}
+.hero h1{font-family:'Rajdhani',sans-serif;font-size:clamp(30px,4vw,58px);font-weight:700;letter-spacing:5px;text-transform:uppercase;color:#fff;text-shadow:0 0 40px rgba(0,170,255,0.3);margin-bottom:6px;}
+.hero h1 span{color:var(--accent);}
+.hero-sub{font-size:12px;color:var(--muted);letter-spacing:2px;font-family:'Share Tech Mono',monospace;}
+.stats-bar{position:relative;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:32px;}
+.stat{background:var(--panel);padding:16px;text-align:center;transition:background .2s;}
+.stat:hover{background:rgba(0,170,255,0.05);}
+.stat-num{font-family:'Share Tech Mono',monospace;font-size:24px;color:var(--accent);display:block;margin-bottom:4px;}
+.stat-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.container{position:relative;z-index:5;max-width:1400px;margin:0 auto;padding:0 40px 60px;}
+.page{display:none;}.page.active{display:block;}
+.section-tabs{display:flex;gap:2px;margin-bottom:20px;border-bottom:1px solid var(--border);}
+.tab{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:11px 22px;cursor:pointer;color:var(--muted);border:none;border-bottom:2px solid transparent;background:none;transition:all .2s;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.panel{background:var(--panel);border:1px solid var(--border);position:relative;overflow:hidden;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.panel::after{content:'';position:absolute;bottom:0;right:0;width:16px;height:16px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent);opacity:0.4;}
+.panel-full{grid-column:1/-1;}
+.panel-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);}
+.panel-body{padding:18px;}
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;background:rgba(0,170,255,0.04);border:1px solid var(--border);color:var(--text);padding:9px 13px;font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:all .2s;resize:vertical;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);background:rgba(0,170,255,0.08);}
+.fg select option{background:var(--panel);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:11px 24px;cursor:pointer;border:none;transition:all .2s;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:#33bbff;box-shadow:0 0 20px rgba(0,170,255,0.4);transform:translateY(-1px);}
+.btn-row{display:flex;gap:10px;margin-top:16px;}
+.data-table{width:100%;border-collapse:collapse;font-family:'Share Tech Mono',monospace;font-size:12px;}
+.data-table th{padding:8px 12px;text-align:left;font-size:10px;letter-spacing:2px;color:var(--accent);border-bottom:1px solid var(--border);text-transform:uppercase;}
+.data-table td{padding:10px 12px;border-bottom:1px solid rgba(26,37,64,0.5);color:var(--text);}
+.data-table tr:hover td{background:rgba(0,170,255,0.03);}
+.badge{display:inline-block;padding:2px 8px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;font-weight:600;}
+.badge-open{background:rgba(0,255,170,0.12);color:var(--accent3);}
+.badge-closed{background:rgba(255,68,68,0.12);color:var(--accent2);}
+.badge-pending{background:rgba(255,170,0,0.12);color:#ffaa00;}
+.badge-active{background:rgba(0,170,255,0.12);color:var(--accent);}
+.alert{padding:10px 14px;border-left:3px solid var(--accent3);background:rgba(0,255,170,0.05);font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent3);margin-bottom:13px;display:none;}
+.alert.show{display:block;}
+.report-card{background:rgba(0,170,255,0.03);border:1px solid var(--border);padding:16px;margin-bottom:12px;}
+.report-card-title{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;}
+.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.report-field label{display:block;font-size:9px;color:var(--muted);margin-bottom:2px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.report-field span{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--text);}
+.btn-del{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;cursor:pointer;background:transparent;color:var(--accent2);border:1px solid var(--accent2);transition:all .2s;}
+.btn-del:hover{background:rgba(255,68,68,0.15);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);}
+@media(max-width:900px){.panel-grid{grid-template-columns:1fr;}.stats-bar{grid-template-columns:repeat(3,1fr);}header{padding:0 16px;}.container{padding:0 16px 40px;}.hero{padding:30px 16px 20px;}nav{display:none;}.about-grid{grid-template-columns:1fr;}.features-list{grid-template-columns:1fr;}.stats-row{gap:16px;}}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: LANDING -->
+<div class="screen active" id="screen-landing">
+  <div style="position:relative;z-index:5;width:100%;">
+    <div style="padding:60px 40px 0;display:flex;flex-direction:column;align-items:center;">
+      <div class="landing-badge">★</div>
+      <div class="landing-tag">// Authorized Personnel Only</div>
+      <div class="landing-title">Crime Record<br><span>Management System</span></div>
+      <div class="landing-sub">Police Department &nbsp;|&nbsp; MySQL Database &nbsp;|&nbsp; Python Backend</div>
+      <div class="stats-row">
+        <div class="landing-stat"><span class="landing-stat-num">5</span><span class="landing-stat-label">Officers</span></div>
+        <div class="divider"></div>
+        <div class="landing-stat"><span class="landing-stat-num">5</span><span class="landing-stat-label">Cases</span></div>
+        <div class="divider"></div>
+        <div class="landing-stat"><span class="landing-stat-num">5</span><span class="landing-stat-label">Criminals</span></div>
+        <div class="divider"></div>
+        <div class="landing-stat"><span class="landing-stat-num">5</span><span class="landing-stat-label">Evidence</span></div>
+      </div>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-card-icon">🗂️</div>
+          <div class="about-card-title">Case Management</div>
+          <div class="about-card-text">Track and manage all criminal cases from filing to closure. Each case is linked to an assigned officer, crime details, and collected evidence.</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-icon">🔍</div>
+          <div class="about-card-title">Criminal Records</div>
+          <div class="about-card-text">Maintain detailed profiles of criminals including personal information, crime history, and case associations for quick identification.</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-icon">🛡️</div>
+          <div class="about-card-title">Evidence Tracking</div>
+          <div class="about-card-text">Log and track all types of evidence including weapons, fingerprints, CCTV footage, DNA samples and documents with full descriptions.</div>
+        </div>
+      </div>
+      <div class="features-list">
+        <div class="feature-item">Officer & Case Assignment</div>
+        <div class="feature-item">Criminal Profile Management</div>
+        <div class="feature-item">Evidence Chain of Custody</div>
+        <div class="feature-item">Full Case Report Generation</div>
+        <div class="feature-item">Real-time Status Tracking</div>
+        <div class="feature-item">Secure Police-Only Access</div>
+      </div>
+      <button class="btn-login" onclick="goToLogin()">Police Login →</button>
+      <div class="login-hint">// Restricted Access — Authorized Personnel Only</div>
+      <div style="height:60px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: LOGIN -->
+<div class="screen" id="screen-login">
+  <div style="position:relative;z-index:5;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px;">
+    <div class="login-box">
+      <div class="login-logo">
+        <div style="width:48px;height:48px;background:var(--accent);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:20px;color:#000;font-weight:800;margin:0 auto 16px;">★</div>
+        <div class="login-title">Police <span>Login</span></div>
+        <div class="login-sub">// Crime Record Management System</div>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password">
+      </div>
+      <button class="btn-submit" onclick="doLogin()">Access System</button>
+      <div class="login-error" id="login-error">✗ Invalid credentials. Access denied.</div>
+      <button class="back-btn" onclick="showScreen('landing')">← Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: MAIN APP -->
+<div class="screen" id="screen-app">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">★</div>
+      <div class="logo-text">Police <span>DBMS</span></div>
+    </div>
+    <nav>
+      <a class="active" onclick="showPage('dashboard',this)">Dashboard</a>
+      <a onclick="showPage('officers',this)">Officers</a>
+      <a onclick="showPage('cases',this)">Cases</a>
+      <a onclick="showPage('criminals',this)">Criminals</a>
+      <a onclick="showPage('evidence',this)">Evidence</a>
+      <a onclick="showPage('reports',this)">Reports</a>
+    </nav>
+    <div class="header-right">
+      <div class="status">SYSTEM ONLINE</div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-tag">// Crime Record Management System</div>
+    <h1>Police <span>Database</span></h1>
+    <div class="hero-sub">CRIME_DB &nbsp;|&nbsp; MySQL 8.0 &nbsp;|&nbsp; Python Backend</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><span class="stat-num" id="s-officers">5</span><span class="stat-label">Officers</span></div>
+    <div class="stat"><span class="stat-num" id="s-cases">5</span><span class="stat-label">Cases</span></div>
+    <div class="stat"><span class="stat-num" id="s-criminals">5</span><span class="stat-label">Criminals</span></div>
+    <div class="stat"><span class="stat-num" id="s-crimes">5</span><span class="stat-label">Crimes</span></div>
+    <div class="stat"><span class="stat-num" id="s-evidence">5</span><span class="stat-label">Evidence</span></div>
+  </div>
+
+  <div class="container">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-tabs"><button class="tab active">Overview</button></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Officers</span><span class="badge badge-active">5 Active</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Rank</th><th>Contact</th></tr></thead>
+              <tbody id="dash-officers">
+                <tr><td>001</td><td>John Smith</td><td>Inspector</td><td>9876543210</td></tr>
+                <tr><td>002</td><td>Sarah Connor</td><td>Sergeant</td><td>9123456780</td></tr>
+                <tr><td>003</td><td>David Kumar</td><td>Constable</td><td>9876501234</td></tr>
+                <tr><td>004</td><td>Priya Sharma</td><td>Sub-Inspector</td><td>9988776655</td></tr>
+                <tr><td>005</td><td>Arjun Nair</td><td>Commissioner</td><td>9876512345</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Cases</span><span class="badge badge-open">3 Open</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Status</th><th>Opened</th><th>Officer</th></tr></thead>
+              <tbody>
+                <tr><td>001</td><td><span class="badge badge-open">Open</span></td><td>2026-03-22</td><td>John Smith</td></tr>
+                <tr><td>002</td><td><span class="badge badge-open">Open</span></td><td>2026-03-20</td><td>Sarah Connor</td></tr>
+                <tr><td>003</td><td><span class="badge badge-closed">Closed</span></td><td>2026-02-10</td><td>David Kumar</td></tr>
+                <tr><td>004</td><td><span class="badge badge-open">Open</span></td><td>2026-03-15</td><td>Priya Sharma</td></tr>
+                <tr><td>005</td><td><span class="badge badge-pending">Pending</span></td><td>2026-03-10</td><td>Arjun Nair</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Criminals</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Crime Type</th></tr></thead>
+              <tbody>
+                <tr><td>001</td><td>James Brown</td><td>35</td><td>Robbery</td></tr>
+                <tr><td>002</td><td>Mike Wilson</td><td>28</td><td>Murder</td></tr>
+                <tr><td>003</td><td>Lisa Ray</td><td>24</td><td>Theft</td></tr>
+                <tr><td>004</td><td>Rahul Verma</td><td>30</td><td>Assault</td></tr>
+                <tr><td>005</td><td>Sneha Pillai</td><td>27</td><td>Fraud</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Evidence Log</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Type</th><th>Case</th><th>Description</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr><td>001</td><td>Weapon</td><td>#001</td><td>Kitchen knife found at scene</td><td>2026-03-20</td></tr>
+                <tr><td>002</td><td>Fingerprints</td><td>#002</td><td>Fingerprints on door handle</td><td>2026-03-19</td></tr>
+                <tr><td>003</td><td>CCTV Footage</td><td>#003</td><td>Footage of suspect entering</td><td>2026-02-11</td></tr>
+                <tr><td>004</td><td>DNA Sample</td><td>#004</td><td>Blood sample from crime scene</td><td>2026-03-14</td></tr>
+                <tr><td>005</td><td>Document</td><td>#005</td><td>Forged documents at address</td><td>2026-03-10</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFICERS -->
+    <div class="page" id="page-officers">
+      <div class="section-tabs"><button class="tab active">Manage Officers</button></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Add New Officer</span></div>
+          <div class="panel-body">
+            <div class="alert" id="alert-officer">✓ Officer added successfully</div>
+            <div class="form-row">
+              <div class="fg"><label>Officer Name</label><input type="text" id="off-name" placeholder="Full name"></div>
+              <div class="fg"><label>Rank</label>
+                <select id="off-rank"><option>Inspector</option><option>Sergeant</option><option>Constable</option><option>Commissioner</option><option>Sub-Inspector</option></select>
+              </div>
+            </div>
+            <div class="fg"><label>Contact Number</label><input type="text" id="off-contact" placeholder="10-digit number"></div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="addOfficer()">Add Officer</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Officers List</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Rank</th><th>Contact</th><th>Action</th></tr></thead>
+              <tbody id="officers-list">
+                <tr><td>001</td><td>John Smith</td><td>Inspector</td><td>9876543210</td><td><button class="btn-del" onclick="deleteRow(this,'officers')">Delete</button></td></tr>
+                <tr><td>002</td><td>Sarah Connor</td><td>Sergeant</td><td>9123456780</td><td><button class="btn-del" onclick="deleteRow(this,'officers')">Delete</button></td></tr>
+                <tr><td>003</td><td>David Kumar</td><td>Constable</td><td>9876501234</td><td><button class="btn-del" onclick="deleteRow(this,'officers')">Delete</button></td></tr>
+                <tr><td>004</td><td>Priya Sharma</td><td>Sub-Inspector</td><td>9988776655</td><td><button class="btn-del" onclick="deleteRow(this,'officers')">Delete</button></td></tr>
+                <tr><td>005</td><td>Arjun Nair</td><td>Commissioner</td><td>9876512345</td><td><button class="btn-del" onclick="deleteRow(this,'officers')">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- CASES -->
+    <div class="page" id="page-cases">
+      <div class="section-tabs"><button class="tab active">Manage Cases</button></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Add New Case</span></div>
+          <div class="panel-body">
+            <div class="alert" id="alert-case">✓ Case added successfully</div>
+            <div class="fg"><label>Status</label>
+              <select id="case-status"><option>open</option><option>closed</option><option>pending</option></select>
+            </div>
+            <div class="form-row">
+              <div class="fg"><label>Date Opened</label><input type="date" id="case-dateop"></div>
+              <div class="fg"><label>Date Closed</label><input type="date" id="case-dateclosed"></div>
+            </div>
+            <div class="fg"><label>Officer ID</label><input type="number" id="case-offid" placeholder="Officer ID"></div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="addCase()">Add Case</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Cases List</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Status</th><th>Opened</th><th>Officer ID</th><th>Action</th></tr></thead>
+              <tbody id="cases-list">
+                <tr><td>001</td><td><span class="badge badge-open">Open</span></td><td>2026-03-22</td><td>001</td><td><button class="btn-del" onclick="deleteRow(this,'cases')">Delete</button></td></tr>
+                <tr><td>002</td><td><span class="badge badge-open">Open</span></td><td>2026-03-20</td><td>002</td><td><button class="btn-del" onclick="deleteRow(this,'cases')">Delete</button></td></tr>
+                <tr><td>003</td><td><span class="badge badge-closed">Closed</span></td><td>2026-02-10</td><td>003</td><td><button class="btn-del" onclick="deleteRow(this,'cases')">Delete</button></td></tr>
+                <tr><td>004</td><td><span class="badge badge-open">Open</span></td><td>2026-03-15</td><td>004</td><td><button class="btn-del" onclick="deleteRow(this,'cases')">Delete</button></td></tr>
+                <tr><td>005</td><td><span class="badge badge-pending">Pending</span></td><td>2026-03-10</td><td>005</td><td><button class="btn-del" onclick="deleteRow(this,'cases')">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRIMINALS -->
+    <div class="page" id="page-criminals">
+      <div class="section-tabs"><button class="tab active">Manage Criminals</button></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Add Criminal</span></div>
+          <div class="panel-body">
+            <div class="alert" id="alert-criminal">✓ Criminal record added</div>
+            <div class="form-row">
+              <div class="fg"><label>Full Name</label><input type="text" id="crim-name" placeholder="Full name"></div>
+              <div class="fg"><label>Age</label><input type="number" id="crim-age" placeholder="Age"></div>
+            </div>
+            <div class="form-row">
+              <div class="fg"><label>Gender</label>
+                <select id="crim-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+              </div>
+              <div class="fg"><label>Address</label><input type="text" id="crim-addr" placeholder="Address"></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="addCriminal()">Add Criminal</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Criminals List</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Address</th><th>Action</th></tr></thead>
+              <tbody id="criminals-list">
+                <tr><td>001</td><td>James Brown</td><td>35</td><td>Male</td><td>123 Main St</td><td><button class="btn-del" onclick="deleteRow(this,'criminals')">Delete</button></td></tr>
+                <tr><td>002</td><td>Mike Wilson</td><td>28</td><td>Male</td><td>456 Park Ave</td><td><button class="btn-del" onclick="deleteRow(this,'criminals')">Delete</button></td></tr>
+                <tr><td>003</td><td>Lisa Ray</td><td>24</td><td>Female</td><td>789 Lake Rd</td><td><button class="btn-del" onclick="deleteRow(this,'criminals')">Delete</button></td></tr>
+                <tr><td>004</td><td>Rahul Verma</td><td>30</td><td>Male</td><td>22 Rose Garden St</td><td><button class="btn-del" onclick="deleteRow(this,'criminals')">Delete</button></td></tr>
+                <tr><td>005</td><td>Sneha Pillai</td><td>27</td><td>Female</td><td>55 Blue Hills Ave</td><td><button class="btn-del" onclick="deleteRow(this,'criminals')">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVIDENCE -->
+    <div class="page" id="page-evidence">
+      <div class="section-tabs"><button class="tab active">Manage Evidence</button></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Log Evidence</span></div>
+          <div class="panel-body">
+            <div class="alert" id="alert-evidence">✓ Evidence logged successfully</div>
+            <div class="fg"><label>Evidence Type</label>
+              <select id="ev-type"><option>Weapon</option><option>Fingerprints</option><option>CCTV Footage</option><option>DNA Sample</option><option>Document</option><option>Other</option></select>
+            </div>
+            <div class="fg"><label>Description</label>
+              <textarea id="ev-desc" rows="3" placeholder="Describe the evidence in detail..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="fg"><label>Collected Date</label><input type="date" id="ev-date"></div>
+              <div class="fg"><label>Case ID</label><input type="number" id="ev-caseid" placeholder="Case ID"></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="addEvidence()">Log Evidence</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Evidence Log</span></div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Type</th><th>Case</th><th>Description</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody id="evidence-list">
+                <tr><td>001</td><td>Weapon</td><td>#001</td><td>Kitchen knife found at scene</td><td>2026-03-20</td><td><button class="btn-del" onclick="deleteRow(this,'evidence')">Delete</button></td></tr>
+                <tr><td>002</td><td>Fingerprints</td><td>#002</td><td>Fingerprints on door handle</td><td>2026-03-19</td><td><button class="btn-del" onclick="deleteRow(this,'evidence')">Delete</button></td></tr>
+                <tr><td>003</td><td>CCTV Footage</td><td>#003</td><td>Footage of suspect entering</td><td>2026-02-11</td><td><button class="btn-del" onclick="deleteRow(this,'evidence')">Delete</button></td></tr>
+                <tr><td>004</td><td>DNA Sample</td><td>#004</td><td>Blood sample from crime scene</td><td>2026-03-14</td><td><button class="btn-del" onclick="deleteRow(this,'evidence')">Delete</button></td></tr>
+                <tr><td>005</td><td>Document</td><td>#005</td><td>Forged documents at address</td><td>2026-03-10</td><td><button class="btn-del" onclick="deleteRow(this,'evidence')">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="section-tabs"><button class="tab active">Case Reports</button></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">// Generate Report</span></div>
+          <div class="panel-body">
+            <div class="fg"><label>Select Case</label>
+              <select id="report-caseid">
+                <option value="1">Case #001 — Robbery (Open)</option>
+                <option value="2">Case #002 — Murder (Open)</option>
+                <option value="3">Case #003 — Theft (Closed)</option>
+                <option value="4">Case #004 — Assault (Open)</option>
+                <option value="5">Case #005 — Fraud (Pending)</option>
+              </select>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary" onclick="generateReport()">Generate Report</button></div>
+          </div>
+        </div>
+        <div class="panel panel-full" id="report-output" style="display:none">
+          <div class="panel-header"><span class="panel-title">// Full Case Report</span></div>
+          <div class="panel-body" id="report-content"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var DB={
+  1:{case:{id:'001',status:'Open',opened:'2026-03-22',closed:'2026-12-31'},officer:{name:'John Smith',rank:'Inspector',contact:'9876543210'},crime:{type:'Robbery',date:'2026-03-20',time:'14:30:00'},criminal:{name:'James Brown',age:35,gender:'Male',address:'123 Main Street'},evidence:{type:'Weapon',desc:'Kitchen knife found at scene',collected:'2026-03-20'}},
+  2:{case:{id:'002',status:'Open',opened:'2026-03-20',closed:'2026-12-31'},officer:{name:'Sarah Connor',rank:'Sergeant',contact:'9123456780'},crime:{type:'Murder',date:'2026-03-19',time:'09:15:00'},criminal:{name:'Mike Wilson',age:28,gender:'Male',address:'456 Park Avenue'},evidence:{type:'Fingerprints',desc:'Fingerprints found on door handle',collected:'2026-03-19'}},
+  3:{case:{id:'003',status:'Closed',opened:'2026-02-10',closed:'2026-03-01'},officer:{name:'David Kumar',rank:'Constable',contact:'9876501234'},crime:{type:'Theft',date:'2026-02-10',time:'22:45:00'},criminal:{name:'Lisa Ray',age:24,gender:'Female',address:'789 Lake Road'},evidence:{type:'CCTV Footage',desc:'Camera footage showing suspect entering building',collected:'2026-02-11'}},
+  4:{case:{id:'004',status:'Open',opened:'2026-03-15',closed:'2026-12-31'},officer:{name:'Priya Sharma',rank:'Sub-Inspector',contact:'9988776655'},crime:{type:'Assault',date:'2026-03-14',time:'11:00:00'},criminal:{name:'Rahul Verma',age:30,gender:'Male',address:'22 Rose Garden Street'},evidence:{type:'DNA Sample',desc:'Blood sample collected from crime scene',collected:'2026-03-14'}},
+  5:{case:{id:'005',status:'Pending',opened:'2026-03-10',closed:'2026-12-31'},officer:{name:'Arjun Nair',rank:'Commissioner',contact:'9876512345'},crime:{type:'Fraud',date:'2026-03-09',time:'03:30:00'},criminal:{name:'Sneha Pillai',age:27,gender:'Female',address:'55 Blue Hills Avenue'},evidence:{type:'Document',desc:'Forged documents found at suspects address',collected:'2026-03-10'}}
+};
+var oc=5,cc=5,crc=5,ec=5;
+
+function showScreen(s){
+  document.getElementById('screen-landing').style.display='none';
+  document.getElementById('screen-login').style.display='none';
+  document.getElementById('screen-app').style.display='none';
+  document.getElementById('screen-'+s).style.display='block';
+  window.scrollTo(0,0);
+}
+function goToLogin(){showScreen('login');}
+function doLogin(){
+  var u=document.getElementById('login-user').value.trim();
+  var p=document.getElementById('login-pass').value.trim();
+  if(u=='admin'&&p=='police123'){showScreen('app');}
+  else{document.getElementById('login-error').style.display='block';setTimeout(function(){document.getElementById('login-error').style.display='none';},3000);}
+}
+function doLogout(){
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  showScreen('landing');
+}
+function showPage(p,el){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('nav a').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('page-'+p).classList.add('active');
+  if(el)el.classList.add('active');
+}
+function showAlert(id){var e=document.getElementById(id);e.classList.add('show');setTimeout(function(){e.classList.remove('show');},3000);}
+function pad(n){return String(n).padStart(3,'0');}
+
+function deleteRow(btn, type){
+  var row=btn.closest('tr');
+  var name=row.cells[1].textContent;
+  if(confirm('Delete ' + name + '?')){
+    row.remove();
+    if(type=='officers'){oc--;document.getElementById('s-officers').textContent=oc;}
+    if(type=='cases'){cc--;document.getElementById('s-cases').textContent=cc;}
+    if(type=='criminals'){crc--;document.getElementById('s-criminals').textContent=crc;}
+    if(type=='evidence'){ec--;document.getElementById('s-evidence').textContent=ec;}
+  }
+}
+
+function addOfficer(){
+  var n=document.getElementById('off-name').value;
+  var r=document.getElementById('off-rank').value;
+  var c=document.getElementById('off-contact').value;
+  if(!n||!c)return;oc++;
+  var row='<tr><td>'+pad(oc)+'</td><td>'+n+'</td><td>'+r+'</td><td>'+c+'</td><td><button class="btn-del" onclick="deleteRow(this,\'officers\')">Delete</button></td></tr>';
+  document.getElementById('officers-list').insertAdjacentHTML('beforeend',row);
+  document.getElementById('dash-officers').insertAdjacentHTML('beforeend','<tr><td>'+pad(oc)+'</td><td>'+n+'</td><td>'+r+'</td><td>'+c+'</td></tr>');
+  document.getElementById('s-officers').textContent=oc;
+  document.getElementById('off-name').value='';document.getElementById('off-contact').value='';
+  showAlert('alert-officer');
+}
+function addCase(){
+  var s=document.getElementById('case-status').value;
+  var d1=document.getElementById('case-dateop').value;
+  var oid=document.getElementById('case-offid').value;
+  if(!d1||!oid)return;cc++;
+  var bc=s=='open'?'badge-open':s=='closed'?'badge-closed':'badge-pending';
+  document.getElementById('cases-list').insertAdjacentHTML('beforeend','<tr><td>'+pad(cc)+'</td><td><span class="badge '+bc+'">'+s+'</span></td><td>'+d1+'</td><td>'+pad(oid)+'</td><td><button class="btn-del" onclick="deleteRow(this,\'cases\')">Delete</button></td></tr>');
+  document.getElementById('s-cases').textContent=cc;showAlert('alert-case');
+}
+function addCriminal(){
+  var n=document.getElementById('crim-name').value;
+  var a=document.getElementById('crim-age').value;
+  var g=document.getElementById('crim-gender').value;
+  var addr=document.getElementById('crim-addr').value;
+  if(!n||!a)return;crc++;
+  document.getElementById('criminals-list').insertAdjacentHTML('beforeend','<tr><td>'+pad(crc)+'</td><td>'+n+'</td><td>'+a+'</td><td>'+g+'</td><td>'+addr+'</td><td><button class="btn-del" onclick="deleteRow(this,\'criminals\')">Delete</button></td></tr>');
+  document.getElementById('s-criminals').textContent=crc;
+  document.getElementById('crim-name').value='';document.getElementById('crim-age').value='';document.getElementById('crim-addr').value='';
+  showAlert('alert-criminal');
+}
+function addEvidence(){
+  var t=document.getElementById('ev-type').value;
+  var desc=document.getElementById('ev-desc').value;
+  var d=document.getElementById('ev-date').value;
+  var cid=document.getElementById('ev-caseid').value;
+  if(!d||!cid)return;ec++;
+  document.getElementById('evidence-list').insertAdjacentHTML('beforeend','<tr><td>'+pad(ec)+'</td><td>'+t+'</td><td>#'+pad(cid)+'</td><td>'+desc+'</td><td>'+d+'</td><td><button class="btn-del" onclick="deleteRow(this,\'evidence\')">Delete</button></td></tr>');
+  document.getElementById('s-evidence').textContent=ec;
+  document.getElementById('ev-desc').value='';document.getElementById('ev-date').value='';document.getElementById('ev-caseid').value='';
+  showAlert('alert-evidence');
+}
+function generateReport(){
+  var id=document.getElementById('report-caseid').value,r=DB[id];if(!r)return;
+  var sc=r.case.status=='Open'?'badge-open':r.case.status=='Closed'?'badge-closed':'badge-pending';
+  document.getElementById('report-content').innerHTML=
+    '<div class="report-card"><div class="report-card-title">Case #'+r.case.id+' &nbsp;<span class="badge '+sc+'">'+r.case.status+'</span></div>'+
+    '<div class="report-grid"><div class="report-field"><label>Date Opened</label><span>'+r.case.opened+'</span></div><div class="report-field"><label>Date Closed</label><span>'+r.case.closed+'</span></div><div class="report-field"><label>Crime Type</label><span>'+r.crime.type+'</span></div></div></div>'+
+    '<div class="report-card"><div class="report-card-title">Assigned Officer</div>'+
+    '<div class="report-grid"><div class="report-field"><label>Name</label><span>'+r.officer.name+'</span></div><div class="report-field"><label>Rank</label><span>'+r.officer.rank+'</span></div><div class="report-field"><label>Contact</label><span>'+r.officer.contact+'</span></div></div></div>'+
+    '<div class="report-card"><div class="report-card-title">Crime Details</div>'+
+    '<div class="report-grid"><div class="report-field"><label>Type</label><span>'+r.crime.type+'</span></div><div class="report-field"><label>Date</label><span>'+r.crime.date+'</span></div><div class="report-field"><label>Time</label><span>'+r.crime.time+'</span></div></div></div>'+
+    '<div class="report-card"><div class="report-card-title">Suspect</div>'+
+    '<div class="report-grid"><div class="report-field"><label>Name</label><span>'+r.criminal.name+'</span></div><div class="report-field"><label>Age / Gender</label><span>'+r.criminal.age+' / '+r.criminal.gender+'</span></div><div class="report-field"><label>Address</label><span>'+r.criminal.address+'</span></div></div></div>'+
+    '<div class="report-card"><div class="report-card-title">Evidence</div>'+
+    '<div class="report-grid"><div class="report-field"><label>Type</label><span>'+r.evidence.type+'</span></div><div class="report-field"><label>Collected</label><span>'+r.evidence.collected+'</span></div><div class="report-field"><label>Description</label><span>'+r.evidence.desc+'</span></div></div></div>';
+  document.getElementById('report-output').style.display='block';
+}
+document.getElementById('screen-landing').style.display='block';
+document.getElementById('screen-login').style.display='none';
+document.getElementById('screen-app').style.display='none';
+</script>
+</body>
+</html>
